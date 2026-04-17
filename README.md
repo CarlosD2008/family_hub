@@ -1,6 +1,6 @@
-# 📌 Sistema de Gestão Familiar
+#  Sistema de Gestão Familiar
 
-## 🚀 Desafio
+##  Desafio
 Desenvolver um sistema web completo para gerenciar a rotina da família, aplicando conhecimentos em:
 
 - `HTML`
@@ -10,16 +10,25 @@ Desenvolver um sistema web completo para gerenciar a rotina da família, aplican
 
 ---
 
-## 🧱 Arquitetura do Sistema
+##  Estrutura de Arquivo 
 
-### 🎨 Front-end
+*Projeto*
+
+`index.html`
+`style.css`
+`script.js` 
+
+
+##  Arquitetura do Sistema
+
+###  Front-end
 Interface intuitiva e responsiva para:
-- 📱 Dispositivos móveis
-- 💻 Computadores
+-  Dispositivos móveis
+-  Computadores
 
 ---
 
-### ⚙️ Back-end
+###  Back-end
 Responsável por:
 - Lógica de negócio
 - Processamento de dados
@@ -27,16 +36,16 @@ Responsável por:
 
 ---
 
-### 🗄️ Banco de Dados
+###  Banco de Dados
 Armazenamento seguro e estruturado de:
 - Membros da família
 - Atividades
 
 ---
 
-## ✅ Funcionalidades
+##  Funcionalidades
 
-### 🔹 Obrigatórias (MVP)
+###  Obrigatórias (MVP)
 - Cadastro de membros da família
 - Gestão de atividades (escola, esportes, etc.)
 - Visualização em calendário
@@ -44,9 +53,9 @@ Armazenamento seguro e estruturado de:
 
 ---
 
-## 🧩 Layout do Sistema
+##  Layout do Sistema
 
-### 📊 Dashboard
+###  Dashboard
 - Menu lateral com navegação:
   - Dashboard
   - Membros
@@ -57,9 +66,9 @@ Armazenamento seguro e estruturado de:
 
 ---
 
-## 🧠 Modelagem de Dados
+##  Modelagem de Dados
 
-### 📌 Tabela: Membros
+###  Tabela: Membros
 
 | Campo      | Tipo    | Descrição             |
 |------------|--------|----------------------|
@@ -69,7 +78,7 @@ Armazenamento seguro e estruturado de:
 
 ---
 
-### 📌 Tabela: Atividades
+###  Tabela: Atividades
 
 | Campo      | Tipo | Descrição                  |
 |------------|------|---------------------------|
@@ -77,7 +86,4 @@ Armazenamento seguro e estruturado de:
 | descricao  | TEXT | Descrição da atividade    |
 | id_membro  | INT  | Chave estrangeira         |
 
----
 
-## 👨‍💻 Autor
-Desenvolvido como projeto de aprendizado em desenvolvimento web.
