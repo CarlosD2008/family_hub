@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pt-br" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FamilyHub</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="auth-screen">
+      <div id="box-login" class="card auth-box">
+        <h2>⚡ Entrar no Hub</h2>
+        <p
+          style="color: var(--text-muted); margin-bottom: 20px"
+          id="login-family-title"
+        >
+          Faça login para acessar.
+        </p>
+        <input type="text" id="login-user" placeholder="Seu Nome (Ex: João)" />
+        <input type="password" id="login-pass" placeholder="Senha da Família" />
+        <button class="btn-submit" onclick="fazerLogin()">Acessar</button>
+        <div class="toggle-auth" onclick="alternarAuth('cadastro')">
+          Nova família? Crie uma conta aqui
+        </div>
+      </div>
+
+      <div id="box-cadastro" class="card auth-box" style="display: none">
+        <h2>🏠 Criar Família</h2>
+        <p style="color: var(--text-muted); margin-bottom: 20px">
+          Crie o ambiente restrito da sua família.
+        </p>
+        <input
+          type="text"
+          id="reg-family"
+          placeholder="Nome da Família (Ex: Silva)"
+        />
+        <input
+          type="text"
+          id="reg-user"
+          placeholder="Seu Nome (Administrador)"
+        />
+        <input
+          type="password"
+          id="reg-pass"
+          placeholder="Crie uma Senha para a Família"
+        />
+        <button class="btn-submit" onclick="registrarFamilia()">
+          Criar Família
+        </button>
+        <div class="toggle-auth" onclick="alternarAuth('login')">
+          Já tem uma conta? Faça Login
+        </div>
+      </div>
+    </div>
+
+    <div id="app-screen">
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <span>⚡ Family Hub</span>
+          <button class="btn-theme" onclick="toggleTheme()" title="Trocar Tema">
+            🌓
+          </button>
+        </div>
+        <nav>
+          <button class="menu-btn active" onclick="navegar('atividades', this)">
+            📋 Atividades
+          </button>
+          <button class="menu-btn" onclick="navegar('calendario', this)">
+            📅 Calendário
+          </button>
+          <button class="menu-btn" onclick="navegar('compras', this)">
+            🛒 Compras
+          </button>
+          <button class="menu-btn" onclick="navegar('loja', this)">
+            🎁 Loja (Prêmios)
+          </button>
+          <button class="menu-btn" onclick="navegar('mural', this)">
+            💬 Mural
+          </button>
+          <button class="menu-btn" onclick="navegar('membros', this)">
+            👥 Família / Cofre
+          </button>
+          <button class="menu-btn" onclick="navegar('ranking', this)">
+            🏆 Ranking / Metas
+          </button>
+        </nav>
+
+        <button class="menu-btn" onclick="logout()">🚪 Sair</button>
+      </aside>
+
+      <main class="main">
+        <div class="top-bar">
+          <div>
+            <h3 id="saudacao-user">🌤️ Olá, Família!</h3>
+            <div class="text-muted" id="data-atual">Carregando data...</div>
+          </div>
+          <div class="nav-actions">
+            <span class="badge" id="info-atividades">0 Atv</span>
+
+            <div style="position: relative">
+              <button
+                class="btn-icon"
+                onclick="toggleNotificacoes()"
+                title="Notificações"
+              >
+                🔔
+                <span
+                  class="badge-notify"
+                  id="notif-count"
+                  style="display: none"
+                  >0</span
+                >
+              </button>
+              <div class="notifications-dropdown" id="notif-dropdown">
+                <div class="notify-header">Alertas do Dia</div>
+                <div id="lista-notificacoes"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <section id="aba-atividades" class="aba ativa">
+          <div class="card">
+            <h3 style="color: var(--primary); margin-bottom: 20px">
+              NOVA ATIVIDADE
+            </h3>
+            <div class="form-row" style="margin-bottom: 0">
+              <div class="input-group">
+                <label>Descrição</label>
+                <input
+                  type="text"
+                  id="a-desc"
+                  placeholder="Ex: Lavar a louça..."
+                />
+              </div>
+              <div class="input-group">
+                <label>Data Limite</label>
+                <input type="date" id="a-data" />
+              </div>
+              <div class="input-group">
+                <label>Responsável</label>
+                <select id="a-membro">
+                  <option value="">Carregando...</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="input-group">
+                <label>Dificuldade</label>
+                <select id="a-dificuldade" onchange="calcularPreviaPontos()">
+                  <option value="facil">🟢 Fácil (Base: 10pts)</option>
+                  <option value="media">🟡 Média (+5 pts)</option>
+                  <option value="dificil">🔴 Difícil (+10 pts)</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label>Importância</label>
+                <select id="a-importancia" onchange="calcularPreviaPontos()">
+                  <option value="normal">Normal (+0 pts)</option>
+                  <option value="alta">Alta (+5 pts)</option>
+                  <option value="urgente">🚨 Urgente (+10 pts)</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label>&nbsp;</label>
+                <button
+                  class="btn-submit"
+                  onclick="novaAtividade()"
+                  id="btn-add-atv"
+                >
+                  Adicionar (10 pts)
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>📋 Atividades Pendentes</h3>
+            <div id="lista-atividades" style="margin-top: 15px"></div>
+          </div>
+        </section>
+
+        <section id="aba-calendario" class="aba">
+          <div class="card">
+            <h3 style="margin-bottom: 15px">📅 Adicionar Novo Evento</h3>
+            <p
+              style="
+                color: var(--text-muted);
+                font-size: 0.9rem;
+                margin-bottom: 15px;
+              "
+            >
+              Anote aqui eventos, consultas e compromissos importantes. Eles
+              aparecerão no calendário abaixo.
+            </p>
+            <div class="form-row" style="margin-bottom: 0">
+              <div class="input-group" style="flex: 1">
+                <input type="date" id="cal-data" />
+              </div>
+              <div class="input-group" style="flex: 2">
+                <input
+                  type="text"
+                  id="cal-desc"
+                  placeholder="Qual é o evento? (Ex: Dentista do João)"
+                />
+              </div>
+              <div class="input-group">
+                <button class="btn-submit" onclick="novoEvento()">
+                  Agendar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="padding: 15px">
+            <h3 style="margin-left: 5px">🗓️ Visão Mensal</h3>
+
+            <div class="calendar-wrapper">
+              <div class="calendar-header">
+                <button onclick="mudarMes(-1)">◀ Anterior</button>
+                <span id="calendar-title" style="font-size: 1.2rem"
+                  >Mês Ano</span
+                >
+                <button onclick="mudarMes(1)">Próximo ▶</button>
+              </div>
+              <div class="calendar-grid" id="calendar-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="aba-compras" class="aba">
+          <div class="card">
+            <h3 style="margin-bottom: 15px">🛒 Lista de Compras</h3>
+            <div class="form-row" style="margin-bottom: 0">
+              <div class="input-group" style="flex: 3">
+                <input
+                  type="text"
+                  id="c-item"
+                  placeholder="O que precisamos comprar? (Ex: Leite)"
+                />
+              </div>
+              <div class="input-group" style="flex: 1">
+                <button class="btn-submit" onclick="novoItemCompra()">
+                  Adicionar
+                </button>
+              </div>
+            </div>
+            <div id="lista-compras" style="margin-top: 20px"></div>
+          </div>
+        </section>
+
+        <section id="aba-loja" class="aba">
+          <div class="card">
+            <h3 style="margin-bottom: 15px">🎁 Loja de Recompensas</h3>
+            <p
+              style="
+                color: var(--text-muted);
+                font-size: 0.9rem;
+                margin-bottom: 15px;
+              "
+            >
+              Troque seus pontos por prêmios na vida real!
+            </p>
+            <div class="form-row">
+              <div class="input-group">
+                <label>Nome do Prêmio</label>
+                <input
+                  type="text"
+                  id="r-nome"
+                  placeholder="Ex: Sobremesa extra..."
+                />
+              </div>
+              <div class="input-group">
+                <label>Custo (Pontos)</label>
+                <input type="number" id="r-custo" placeholder="Ex: 100" />
+              </div>
+              <div class="input-group">
+                <label>&nbsp;</label>
+                <button class="btn-submit" onclick="novaRecompensa()">
+                  Criar Prêmio
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>🛒 Prêmios Disponíveis</h3>
+            <div id="lista-loja" style="margin-top: 15px"></div>
+          </div>
+        </section>
+
+        <section id="aba-mural" class="aba">
+          <div class="card">
+            <h3 style="margin-bottom: 15px">💬 Mural da Família</h3>
+            <div class="input-group" style="margin-bottom: 15px">
+              <input
+                type="text"
+                id="m-texto"
+                placeholder="Deixe um recado rápido para todos..."
+                autocomplete="off"
+              />
+            </div>
+            <button
+              class="btn-submit"
+              style="width: auto; float: right"
+              onclick="novaMensagem()"
+            >
+              Enviar Recado
+            </button>
+            <div style="clear: both"></div>
+          </div>
+          <div class="card">
+            <div id="lista-mural">Nenhuma mensagem no mural.</div>
+          </div>
+        </section>
+
+        <section id="aba-membros" class="aba">
+          <div class="card">
+            <h3 style="margin-bottom: 15px">👥 Gerenciar Membros & Avatar</h3>
+            <div class="form-row">
+              <div class="input-group" style="flex: 0.5">
+                <label>Avatar</label>
+                <select id="m-avatar">
+                  <option value="👨">👨 Pai</option>
+                  <option value="👩">👩 Mãe</option>
+                  <option value="👦">👦 Menino</option>
+                  <option value="👧">👧 Menina</option>
+                  <option value="🐶">🐶 Pet</option>
+                  <option value="🦸‍♂️">🦸‍♂️ Herói</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label>Nome</label>
+                <input type="text" id="m-nome" placeholder="Nome do membro" />
+              </div>
+              <div class="input-group">
+                <label>Papel</label>
+                <select id="m-papel">
+                  <option>Pai</option>
+                  <option>Mãe</option>
+                  <option>Filho(a)</option>
+                  <option>Outro</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label>&nbsp;</label>
+                <button class="btn-submit" onclick="novoMembro()">
+                  Cadastrar
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Cofre & Finanças (Mesada)</h3>
+            <p
+              style="
+                color: var(--text-muted);
+                font-size: 0.9rem;
+                margin-bottom: 15px;
+              "
+            >
+              Controle o saldo financeiro real de cada membro.
+            </p>
+            <div id="lista-membros-simples"></div>
+          </div>
+        </section>
+
+        <section id="aba-ranking" class="aba">
+          <div class="card" style="border: 2px solid var(--primary)">
+            <h3 style="color: var(--primary)">🎯 Meta Coletiva da Família</h3>
+            <div class="form-row" style="margin-top: 15px">
+              <div class="input-group">
+                <input
+                  type="text"
+                  id="meta-obj"
+                  placeholder="Objetivo (Ex: Viagem no fim do ano)"
+                />
+              </div>
+              <div class="input-group">
+                <input
+                  type="number"
+                  id="meta-pontos"
+                  placeholder="Pontos necessários (Ex: 2000)"
+                />
+              </div>
+              <button class="btn-submit small" onclick="salvarMeta()">
+                Definir Meta
+              </button>
+            </div>
+            <div style="margin-top: 15px">
+              <strong id="meta-texto-display">Carregando meta...</strong>
+              <progress id="meta-progress" value="0" max="100"></progress>
+              <div
+                style="
+                  text-align: right;
+                  font-size: 0.8rem;
+                  color: var(--text-muted);
+                  margin-top: 5px;
+                "
+                id="meta-status"
+              >
+                0 / 0 pts
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="border: 2px solid var(--success)">
+            <h3 style="color: var(--success); margin-bottom: 15px">
+              🏆 Ranking Individual
+            </h3>
+            <div id="lista-ranking"></div>
+            <div
+              style="
+                margin-top: 20px;
+                font-size: 0.8rem;
+                color: var(--text-muted);
+                border-top: 1px solid var(--border-color);
+                padding-top: 10px;
+              "
+            >
+              <strong>Medalhas Automáticas:</strong> ⭐ Tarefas Concluídas (5+)
+              | 🥉 Veterano (50+ pts) | 🥈 Mestre (150+ pts) | 👑 Lenda (300+
+              pts)
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="custom-modal-overlay">
+      <div class="card" id="custom-modal-box">
+        <h3 id="custom-modal-title" style="color: var(--primary)">Título</h3>
+        <p
+          id="custom-modal-msg"
+          style="
+            margin: 15px 0;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.4;
+          "
+        ></p>
+
+        <input
+          type="text"
+          id="custom-modal-input"
+          style="display: none; margin-bottom: 20px"
+        />
+
+        <div
+          style="
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+          "
+        >
+          <button
+            class="btn-submit small"
+            style="
+              background: var(--bg-input);
+              color: var(--text-main);
+              border: 1px solid var(--border-color);
+            "
+            id="custom-modal-cancel"
+          >
+            Cancelar
+          </button>
+          <button class="btn-submit small" id="custom-modal-confirm">
+            Confirmar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scripts Modulares -->
+    <script src="js/core.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/familia.js"></script>
+    <script src="js/atividades.js"></script>
+    <script src="js/calendario.js"></script>
+    <script src="js/compras.js"></script>
+    <script src="js/loja.js"></script>
+    <script src="js/mural.js"></script>
+    <script src="js/ranking.js"></script>
+  </body>
+</html>
